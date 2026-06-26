@@ -19,6 +19,9 @@ export const presentations = sqliteTable("presentations", {
   description: text("description"),
   audience: text("audience"),
   slideCount: integer("slide_count").notNull().default(6),
+  presentationStyleId: text("presentation_style_id")
+    .notNull()
+    .default("linkedin-carousel"),
   status: text("status", { enum: presentationStatus }).notNull().default("pending"),
   outline: text("outline"),
   slides: text("slides"),

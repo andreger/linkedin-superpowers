@@ -116,8 +116,23 @@ export async function getActivePresentationStyleId(): Promise<string> {
 
 export async function getActivePresentationStyle(): Promise<PresentationStyle> {
   const styleId = await getActivePresentationStyleId();
+  return getPresentationStyle(styleId);
+}
+
+export async function getPresentationStyle(
+  styleId: string,
+): Promise<PresentationStyle> {
   const overrides = await getPresentationStyleOverrides();
   return resolvePresentationStyle(styleId, overrides);
+}
+
+export async function getAvailablePresentationStyles(): Promise<
+  PresentationStyle[]
+> {
+  const overrides = await getPresentationStyleOverrides();
+  return DEFAULT_PRESENTATION_STYLES.map((style) =>
+    resolvePresentationStyle(style.id, overrides),
+  );
 }
 
 export type SettingsDisplay = {

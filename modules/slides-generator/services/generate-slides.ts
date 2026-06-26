@@ -1,18 +1,19 @@
 import { getOpenAIClient, getOpenAIModel } from "@/lib/openai";
-import { getActivePresentationStyle } from "@/lib/settings";
+import { getPresentationStyle } from "@/lib/settings";
 import type { OutlineSection, SlideContent } from "../types";
 
 type GenerateSlidesInput = {
   title: string;
   topic: string;
   outline: OutlineSection[];
+  presentationStyleId: string;
 };
 
 export async function generateSlides(
   input: GenerateSlidesInput,
 ): Promise<SlideContent[]> {
   const client = await getOpenAIClient();
-  const style = await getActivePresentationStyle();
+  const style = await getPresentationStyle(input.presentationStyleId);
 
   const response = await client.chat.completions.create({
     model: await getOpenAIModel(),

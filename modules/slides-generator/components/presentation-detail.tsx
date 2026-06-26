@@ -31,9 +31,11 @@ const primaryButtonClassName =
 export function PresentationDetail({
   presentation,
   googleConnected,
+  styleLabel,
 }: {
   presentation: PresentationRecord;
   googleConnected: boolean;
+  styleLabel: string;
 }) {
   const [isOutlinePending, startOutlineTransition] = useTransition();
   const [isDeployPending, startDeployTransition] = useTransition();
@@ -82,6 +84,7 @@ export function PresentationDetail({
         <div>
           <h1 className="text-2xl font-semibold">{presentation.title}</h1>
           <p className="mt-1 text-muted-foreground">{presentation.topic}</p>
+          <p className="mt-1 text-sm text-muted-foreground">Style: {styleLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-muted px-3 py-1 text-sm font-medium text-muted-foreground">

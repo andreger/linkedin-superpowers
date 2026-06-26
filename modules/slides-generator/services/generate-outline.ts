@@ -1,5 +1,5 @@
 import { getOpenAIClient, getOpenAIModel } from "@/lib/openai";
-import { getActivePresentationStyle } from "@/lib/settings";
+import { getPresentationStyle } from "@/lib/settings";
 import type { OutlineSection } from "../types";
 
 type GenerateOutlineInput = {
@@ -8,13 +8,14 @@ type GenerateOutlineInput = {
   description?: string;
   audience?: string;
   slideCount: number;
+  presentationStyleId: string;
 };
 
 export async function generateOutline(
   input: GenerateOutlineInput,
 ): Promise<OutlineSection[]> {
   const client = await getOpenAIClient();
-  const style = await getActivePresentationStyle();
+  const style = await getPresentationStyle(input.presentationStyleId);
 
   const response = await client.chat.completions.create({
     model: await getOpenAIModel(),

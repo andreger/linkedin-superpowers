@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getPresentationStyle } from "@/lib/settings";
 import {
   getGoogleConnectionStatus,
   getPresentation,
@@ -22,6 +23,8 @@ export default async function PresentationPage({ params }: Props) {
 
   if (!presentation) notFound();
 
+  const style = await getPresentationStyle(presentation.presentationStyleId);
+
   return (
     <div className="space-y-6">
       <Link
@@ -33,6 +36,7 @@ export default async function PresentationPage({ params }: Props) {
       <PresentationDetail
         presentation={presentation}
         googleConnected={googleStatus.connected}
+        styleLabel={style.label}
       />
     </div>
   );

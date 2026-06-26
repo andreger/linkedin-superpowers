@@ -27,6 +27,7 @@ export function initDb() {
       description TEXT,
       audience TEXT,
       slide_count INTEGER NOT NULL DEFAULT 6,
+      presentation_style_id TEXT NOT NULL DEFAULT 'linkedin-carousel',
       status TEXT NOT NULL DEFAULT 'pending',
       outline TEXT,
       slides TEXT,
@@ -51,4 +52,14 @@ export function initDb() {
       updated_at INTEGER NOT NULL
     );
   `);
+
+  const presentationColumns = sqlite.pragma("table_info(presentations)") as {
+    name: string;
+  }[];
+  if (!presentationColumns.some((column) => column.name === "presentation_style_id")) {
+    sqlite.exec(`
+      ALTER TABLE presentations
+      ADD COLUMN presentation_style_id TEXT NOT NULL DEFAULT 'linkedin-carousel';
+    `);
+  }
 }

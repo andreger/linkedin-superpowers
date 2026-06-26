@@ -6,6 +6,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, initDb } from "@/lib/db";
 import { presentations } from "@/lib/db/schema";
+import {
+  DEFAULT_PRESENTATION_STYLES,
+} from "@/lib/presentation-styles";
+import { getActivePresentationStyleId } from "@/lib/settings";
 import { generateOutline } from "../services/generate-outline";
 import { generateSlides } from "../services/generate-slides";
 import {
@@ -22,6 +26,12 @@ const createPresentationSchema = z.object({
   description: z.string().max(2000).optional(),
   audience: z.string().max(500).optional(),
   slideCount: z.coerce.number().int().min(3).max(20),
+  presentationStyleId: z
+    .string()
+    .refine(
+      (id) => DEFAULT_PRESENTATION_STYLES.some((style) => style.id === id),
+      "Invalid presentation style",
+    ),
 });
 
 function parseJson<T>(value: string | null): T | null {
@@ -41,6 +51,7 @@ function toRecord(row: typeof presentations.$inferSelect): PresentationRecord {
     description: row.description,
     audience: row.audience,
     slideCount: row.slideCount,
+    presentationStyleId: row.presentationStyleId,
     status: row.status,
     outline: parseJson<OutlineSection[]>(row.outline),
     slides: parseJson<SlideContent[]>(row.slides),
@@ -77,12 +88,15 @@ export async function getGoogleConnectionStatus() {
 }
 
 export async function createPresentation(formData: FormData) {
+  const defaultStyleId = await getActivePresentationStyleId();
   const parsed = createPresentationSchema.safeParse({
     title: formData.get("title"),
     topic: formData.get("topic"),
     description: formData.get("description") || undefined,
     audience: formData.get("audience") || "Software Engineers on LinkedIn",
     slideCount: formData.get("slideCount") || 6,
+    presentationStyleId:
+      formData.get("presentationStyleId") || defaultStyleId,
   });
 
   if (!parsed.success) {
@@ -97,6 +111,7 @@ export async function createPresentation(formData: FormData) {
       description: parsed.data.description ?? null,
       audience: parsed.data.audience ?? null,
       slideCount: parsed.data.slideCount,
+      presentationStyleId: parsed.data.presentationStyleId,
       status: "pending",
     })
     .returning();
@@ -138,6 +153,7 @@ export async function runOutlineGeneration(id: number) {
       description: presentation.description ?? undefined,
       audience: presentation.audience ?? undefined,
       slideCount: presentation.slideCount,
+      presentationStyleId: presentation.presentationStyleId,
     });
 
     await updatePresentation(id, {
@@ -185,6 +201,7 @@ export async function deployToGoogleSlides(id: number) {
       title: presentation.title,
       topic: presentation.topic,
       outline: presentation.outline,
+      presentationStyleId: presentation.presentationStyleId,
     });
 
     await updatePresentation(id, {

@@ -15,6 +15,7 @@ export type PresentationFormData = {
   description?: string;
   audience?: string;
   slideCount: number;
+  presentationStyleId: string;
 };
 
 export type PresentationRecord = {
@@ -24,6 +25,7 @@ export type PresentationRecord = {
   description: string | null;
   audience: string | null;
   slideCount: number;
+  presentationStyleId: string;
   status: string;
   outline: OutlineSection[] | null;
   slides: SlideContent[] | null;

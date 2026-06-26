@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { getSettingsDisplay } from "@/lib/settings";
 import { CreatePresentationForm } from "@/modules/slides-generator/components/create-form";
 
-export default function NewPresentationPage() {
+export default async function NewPresentationPage() {
+  const settings = await getSettingsDisplay();
+
   return (
     <div className="space-y-8">
       <div>
@@ -21,7 +24,10 @@ export default function NewPresentationPage() {
       </div>
 
       <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
-        <CreatePresentationForm />
+        <CreatePresentationForm
+          styles={settings.presentationStyle.styles}
+          defaultStyleId={settings.presentationStyle.activeStyleId}
+        />
       </div>
     </div>
   );

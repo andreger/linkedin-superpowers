@@ -1,10 +1,23 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import type { PresentationStyle } from "@/lib/presentation-styles";
 import { createPresentation } from "../actions/presentation-actions";
 
 const inputClassName =
   "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
-export function CreatePresentationForm() {
+type Props = {
+  styles: PresentationStyle[];
+  defaultStyleId: string;
+};
+
+export function CreatePresentationForm({ styles, defaultStyleId }: Props) {
+  const [selectedStyleId, setSelectedStyleId] = useState(defaultStyleId);
+  const selectedStyle =
+    styles.find((style) => style.id === selectedStyleId) ?? styles[0];
+
   return (
     <form action={createPresentation} className="space-y-5">
       <div>
@@ -62,6 +75,33 @@ export function CreatePresentationForm() {
           placeholder="e.g. startup founders, engineers on LinkedIn"
           className={inputClassName}
         />
+      </div>
+
+      <div>
+        <label
+          htmlFor="presentationStyleId"
+          className="mb-1.5 block text-sm font-medium"
+        >
+          Presentation style
+        </label>
+        <select
+          id="presentationStyleId"
+          name="presentationStyleId"
+          value={selectedStyleId}
+          onChange={(event) => setSelectedStyleId(event.target.value)}
+          className={inputClassName}
+        >
+          {styles.map((style) => (
+            <option key={style.id} value={style.id}>
+              {style.label}
+            </option>
+          ))}
+        </select>
+        {selectedStyle && (
+          <p className="mt-1.5 text-xs text-muted-foreground">
+            {selectedStyle.description}
+          </p>
+        )}
       </div>
 
       <div>
