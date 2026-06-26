@@ -24,11 +24,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-zinc-50 font-sans text-zinc-900 antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans antialiased`}
       >
-        <header className="border-b border-zinc-200 bg-white">
+        <header className="border-b bg-card">
           <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
             <Link href="/" className="text-lg font-semibold tracking-tight">
               LinkedIn Superpowers
@@ -36,13 +36,13 @@ export default function RootLayout({
             <nav className="flex gap-4 text-sm">
               <Link
                 href="/modules/slides-generator"
-                className="text-zinc-600 hover:text-zinc-900"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
                 Slides Generator
               </Link>
               <Link
                 href="/settings"
-                className="text-zinc-600 hover:text-zinc-900"
+                className="text-muted-foreground transition-colors hover:text-foreground"
               >
                 Settings
               </Link>

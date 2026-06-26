@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "27080:27080"
+    environment:
+      PORT: 27080
+      HOSTNAME: 0.0.0.0
+      DATABASE_PATH: /app/data/app.db
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - .env

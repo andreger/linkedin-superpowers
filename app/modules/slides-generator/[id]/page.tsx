@@ -26,7 +26,7 @@ export default async function PresentationPage({ params }: Props) {
     <div className="space-y-6">
       <Link
         href="/modules/slides-generator"
-        className="text-sm text-zinc-500 hover:text-zinc-700"
+        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         ← Back to history
       </Link>

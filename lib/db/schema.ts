@@ -3,6 +3,7 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 export const presentationStatus = [
   "pending",
   "generating_outline",
+  "outline_ready",
   "generating_slides",
   "creating_google_slides",
   "completed",
@@ -17,7 +18,7 @@ export const presentations = sqliteTable("presentations", {
   topic: text("topic").notNull(),
   description: text("description"),
   audience: text("audience"),
-  slideCount: integer("slide_count").notNull().default(8),
+  slideCount: integer("slide_count").notNull().default(6),
   status: text("status", { enum: presentationStatus }).notNull().default("pending"),
   outline: text("outline"),
   slides: text("slides"),

@@ -15,7 +15,7 @@ export default function HomePage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="mt-2 text-zinc-600">
+        <p className="mt-2 text-muted-foreground">
           Personal tools for LinkedIn content. Runs locally on your machine.
         </p>
       </div>
@@ -25,10 +25,10 @@ export default function HomePage() {
           <Link
             key={mod.name}
             href={mod.href}
-            className="block rounded-xl border border-zinc-200 bg-white p-6 shadow-sm transition hover:border-zinc-300 hover:shadow"
+            className="block rounded-xl border bg-card p-6 text-card-foreground shadow-sm transition hover:border-ring/50 hover:shadow"
           >
-            <h2 className="text-lg font-medium text-zinc-900">{mod.name}</h2>
-            <p className="mt-1 text-sm text-zinc-600">{mod.description}</p>
+            <h2 className="text-lg font-medium">{mod.name}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{mod.description}</p>
           </Link>
         ))}
       </div>

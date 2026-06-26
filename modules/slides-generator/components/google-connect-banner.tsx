@@ -10,9 +10,12 @@ export function GoogleConnectBanner({ connected }: { connected: boolean }) {
   }
 
   return (
-    <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
+    <div className="rounded-lg border bg-muted px-4 py-3 text-sm text-muted-foreground">
       Connect Google to export generated slides.{" "}
-      <Link href="/api/google/auth" className="font-medium text-blue-600 hover:text-blue-700">
+      <Link
+        href="/api/google/auth"
+        className="font-medium text-primary hover:text-primary/90"
+      >
         Connect Google account
       </Link>
     </div>

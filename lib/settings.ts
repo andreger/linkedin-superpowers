@@ -1,6 +1,13 @@
 import { eq } from "drizzle-orm";
 import { db, initDb } from "@/lib/db";
 import { appSettings } from "@/lib/db/schema";
+import {
+  DEFAULT_PRESENTATION_STYLE_ID,
+  DEFAULT_PRESENTATION_STYLES,
+  type PresentationStyle,
+  type PresentationStyleOverrides,
+  resolvePresentationStyle,
+} from "@/lib/presentation-styles";
 
 initDb();
 
@@ -10,6 +17,8 @@ const SETTING_KEYS = {
   googleClientId: "google_client_id",
   googleClientSecret: "google_client_secret",
   googleRedirectUri: "google_redirect_uri",
+  presentationStyle: "presentation_style",
+  presentationStyleOverrides: "presentation_style_overrides",
 } as const;
 
 const ENV_FALLBACKS: Record<string, string | undefined> = {
@@ -86,6 +95,31 @@ export async function isGoogleOAuthConfigured() {
   return Boolean(clientId?.trim() && clientSecret?.trim() && redirectUri?.trim());
 }
 
+export async function getPresentationStyleOverrides(): Promise<PresentationStyleOverrides> {
+  const raw = await getSetting(SETTING_KEYS.presentationStyleOverrides);
+  if (!raw) return {};
+
+  try {
+    return JSON.parse(raw) as PresentationStyleOverrides;
+  } catch {
+    return {};
+  }
+}
+
+export async function getActivePresentationStyleId(): Promise<string> {
+  const stored = await getSetting(SETTING_KEYS.presentationStyle);
+  if (stored && DEFAULT_PRESENTATION_STYLES.some((s) => s.id === stored)) {
+    return stored;
+  }
+  return DEFAULT_PRESENTATION_STYLE_ID;
+}
+
+export async function getActivePresentationStyle(): Promise<PresentationStyle> {
+  const styleId = await getActivePresentationStyleId();
+  const overrides = await getPresentationStyleOverrides();
+  return resolvePresentationStyle(styleId, overrides);
+}
+
 export type SettingsDisplay = {
   openai: {
     configured: boolean;
@@ -98,6 +132,12 @@ export type SettingsDisplay = {
     redirectUri: string;
     hasClientSecret: boolean;
     source: "database" | "env" | "none";
+  };
+  presentationStyle: {
+    activeStyleId: string;
+    styles: PresentationStyle[];
+    defaults: PresentationStyle[];
+    overrides: PresentationStyleOverrides;
   };
 };
 
@@ -121,6 +161,12 @@ export async function getSettingsDisplay(): Promise<SettingsDisplay> {
         ? "env"
         : "none";
 
+  const activeStyleId = await getActivePresentationStyleId();
+  const overrides = await getPresentationStyleOverrides();
+  const styles = DEFAULT_PRESENTATION_STYLES.map((style) =>
+    resolvePresentationStyle(style.id, overrides),
+  );
+
   return {
     openai: {
       configured: Boolean(openaiKey?.trim()),
@@ -135,6 +181,12 @@ export async function getSettingsDisplay(): Promise<SettingsDisplay> {
       redirectUri: redirectUri ?? getDefaultGoogleRedirectUri(),
       hasClientSecret: Boolean(clientSecret?.trim()),
       source: googleSource,
+    },
+    presentationStyle: {
+      activeStyleId,
+      styles,
+      defaults: DEFAULT_PRESENTATION_STYLES,
+      overrides,
     },
   };
 }

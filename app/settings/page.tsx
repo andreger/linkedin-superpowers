@@ -6,6 +6,7 @@ import {
   saveOpenAISettings,
   testOpenAIConnection,
 } from "@/lib/settings/actions";
+import { PresentationStyleForm } from "./presentation-style-form";
 
 function StatusBadge({
   configured,
@@ -16,7 +17,7 @@ function StatusBadge({
 }) {
   if (!configured) {
     return (
-      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">
+      <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
         Not configured
       </span>
     );
@@ -97,7 +98,7 @@ export default async function SettingsPage({
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-        <p className="mt-2 text-zinc-600">
+        <p className="mt-2 text-muted-foreground">
           Configure API keys for AI generation and Google Slides export. Values
           saved here are stored locally in your database.
         </p>
@@ -111,11 +112,11 @@ export default async function SettingsPage({
         openaiModel={params.openai_model}
       />
 
-      <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-medium text-zinc-900">OpenAI</h2>
-            <p className="mt-1 text-sm text-zinc-600">
+            <h2 className="text-lg font-medium">OpenAI</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               Used to generate presentation outlines and slide content.
             </p>
           </div>
@@ -129,7 +130,7 @@ export default async function SettingsPage({
           <div>
             <label
               htmlFor="apiKey"
-              className="mb-1.5 block text-sm font-medium text-zinc-700"
+              className="mb-1.5 block text-sm font-medium"
             >
               API key
             </label>
@@ -143,14 +144,14 @@ export default async function SettingsPage({
                   ? "Leave blank to keep current key"
                   : "sk-..."
               }
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
           </div>
 
           <div>
             <label
               htmlFor="model"
-              className="mb-1.5 block text-sm font-medium text-zinc-700"
+              className="mb-1.5 block text-sm font-medium"
             >
               Model
             </label>
@@ -159,21 +160,21 @@ export default async function SettingsPage({
               name="model"
               defaultValue={settings.openai.model}
               placeholder="gpt-4o-mini"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
           </div>
 
           <div className="flex items-center gap-3 pt-1">
             <button
               type="submit"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
             >
               Save OpenAI settings
             </button>
             <button
               type="submit"
               formAction={testOpenAIConnection}
-              className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
             >
               Test connection
             </button>
@@ -181,11 +182,11 @@ export default async function SettingsPage({
         </form>
       </section>
 
-      <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-medium text-zinc-900">Google OAuth</h2>
-            <p className="mt-1 text-sm text-zinc-600">
+            <h2 className="text-lg font-medium">Google OAuth</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               App credentials from Google Cloud Console. Required before you can
               connect your Google account.
             </p>
@@ -200,7 +201,7 @@ export default async function SettingsPage({
           <div>
             <label
               htmlFor="clientId"
-              className="mb-1.5 block text-sm font-medium text-zinc-700"
+              className="mb-1.5 block text-sm font-medium"
             >
               Client ID
             </label>
@@ -209,14 +210,14 @@ export default async function SettingsPage({
               name="clientId"
               defaultValue={settings.google.clientId}
               placeholder="123456789.apps.googleusercontent.com"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
           </div>
 
           <div>
             <label
               htmlFor="clientSecret"
-              className="mb-1.5 block text-sm font-medium text-zinc-700"
+              className="mb-1.5 block text-sm font-medium"
             >
               Client secret
             </label>
@@ -230,14 +231,14 @@ export default async function SettingsPage({
                   ? "Leave blank to keep current secret"
                   : "GOCSPX-..."
               }
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
           </div>
 
           <div>
             <label
               htmlFor="redirectUri"
-              className="mb-1.5 block text-sm font-medium text-zinc-700"
+              className="mb-1.5 block text-sm font-medium"
             >
               Redirect URI
             </label>
@@ -245,9 +246,9 @@ export default async function SettingsPage({
               id="redirectUri"
               name="redirectUri"
               defaultValue={settings.google.redirectUri}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
-            <p className="mt-1.5 text-xs text-zinc-500">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               Add this exact URI as an authorized redirect URI in Google Cloud
               Console.
             </p>
@@ -255,18 +256,34 @@ export default async function SettingsPage({
 
           <button
             type="submit"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Save Google settings
           </button>
         </form>
       </section>
 
-      <section className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
+        <div className="mb-5">
+          <h2 className="text-lg font-medium">Presentation style</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Choose a narrative framework for AI-generated presentations. Edit the
+            instructions to customize how outlines and slides are structured.
+          </p>
+        </div>
+
+        <PresentationStyleForm
+          activeStyleId={settings.presentationStyle.activeStyleId}
+          styles={settings.presentationStyle.styles}
+          defaults={settings.presentationStyle.defaults}
+        />
+      </section>
+
+      <section className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-medium text-zinc-900">Google account</h2>
-            <p className="mt-1 text-sm text-zinc-600">
+            <h2 className="text-lg font-medium">Google account</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               Connect your Google account to export presentations to Google
               Slides.
             </p>
@@ -276,7 +293,7 @@ export default async function SettingsPage({
               Connected
             </span>
           ) : (
-            <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600">
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
               Not connected
             </span>
           )}
@@ -288,7 +305,7 @@ export default async function SettingsPage({
               <form action={disconnectGoogleAccount}>
                 <button
                   type="submit"
-                  className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+                  className="rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground"
                 >
                   Disconnect account
                 </button>
@@ -296,7 +313,7 @@ export default async function SettingsPage({
             ) : (
               <Link
                 href="/api/google/auth?returnTo=/settings"
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
               >
                 Connect Google account
               </Link>

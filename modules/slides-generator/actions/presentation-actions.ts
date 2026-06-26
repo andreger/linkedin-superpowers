@@ -81,8 +81,8 @@ export async function createPresentation(formData: FormData) {
     title: formData.get("title"),
     topic: formData.get("topic"),
     description: formData.get("description") || undefined,
-    audience: formData.get("audience") || undefined,
-    slideCount: formData.get("slideCount") || 8,
+    audience: formData.get("audience") || "Software Engineers on LinkedIn",
+    slideCount: formData.get("slideCount") || 6,
   });
 
   if (!parsed.success) {
@@ -114,13 +114,17 @@ async function updatePresentation(
     .where(eq(presentations.id, id));
 }
 
-export async function runPresentationGeneration(id: number) {
+export async function runOutlineGeneration(id: number) {
   const presentation = await getPresentation(id);
   if (!presentation) {
     return { error: "Presentation not found" };
   }
 
-  if (presentation.status === "completed") {
+  if (
+    presentation.status === "outline_ready" ||
+    presentation.status === "completed" ||
+    presentation.outline
+  ) {
     return { success: true };
   }
 
@@ -137,15 +141,50 @@ export async function runPresentationGeneration(id: number) {
     });
 
     await updatePresentation(id, {
-      status: "generating_slides",
+      status: "outline_ready",
       outline: JSON.stringify(outline),
+      errorMessage: null,
     });
+    revalidatePath(`/modules/slides-generator/${id}`);
+    revalidatePath("/modules/slides-generator");
+
+    return { success: true };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Outline generation failed unexpectedly";
+    await updatePresentation(id, { status: "failed", errorMessage: message });
+    revalidatePath(`/modules/slides-generator/${id}`);
+    return { error: message };
+  }
+}
+
+export async function deployToGoogleSlides(id: number) {
+  const presentation = await getPresentation(id);
+  if (!presentation) {
+    return { error: "Presentation not found" };
+  }
+
+  if (presentation.status === "completed" && presentation.googleSlidesUrl) {
+    return { success: true, url: presentation.googleSlidesUrl };
+  }
+
+  if (!presentation.outline?.length) {
+    return { error: "Generate an outline before deploying to Google Slides" };
+  }
+
+  const googleConnected = await isGoogleConnected();
+  if (!googleConnected) {
+    return { error: "Google account not connected" };
+  }
+
+  try {
+    await updatePresentation(id, { status: "generating_slides", errorMessage: null });
     revalidatePath(`/modules/slides-generator/${id}`);
 
     const slides = await generateSlides({
       title: presentation.title,
       topic: presentation.topic,
-      outline,
+      outline: presentation.outline,
     });
 
     await updatePresentation(id, {
@@ -153,17 +192,6 @@ export async function runPresentationGeneration(id: number) {
       slides: JSON.stringify(slides),
     });
     revalidatePath(`/modules/slides-generator/${id}`);
-
-    const googleConnected = await isGoogleConnected();
-    if (!googleConnected) {
-      await updatePresentation(id, {
-        status: "failed",
-        errorMessage:
-          "Google account not connected. Connect Google and retry generation.",
-      });
-      revalidatePath(`/modules/slides-generator/${id}`);
-      return { error: "Google account not connected" };
-    }
 
     const { presentationId, url } = await createGooglePresentation(
       presentation.title,
@@ -182,15 +210,24 @@ export async function runPresentationGeneration(id: number) {
     return { success: true, url };
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : "Generation failed unexpectedly";
-    await updatePresentation(id, { status: "failed", errorMessage: message });
+      error instanceof Error ? error.message : "Google Slides deployment failed unexpectedly";
+    await updatePresentation(id, {
+      status: "outline_ready",
+      errorMessage: message,
+    });
     revalidatePath(`/modules/slides-generator/${id}`);
     return { error: message };
   }
 }
 
 export async function deletePresentation(id: number) {
+  const presentation = await getPresentation(id);
+  if (!presentation) {
+    redirect("/modules/slides-generator");
+  }
+
   await db.delete(presentations).where(eq(presentations.id, id));
   revalidatePath("/modules/slides-generator");
+  revalidatePath(`/modules/slides-generator/${id}`);
   redirect("/modules/slides-generator");
 }

@@ -12,6 +12,10 @@ import {
   setSetting,
 } from "@/lib/settings";
 import { getOpenAIClient, getOpenAIModel } from "@/lib/openai";
+import {
+  DEFAULT_PRESENTATION_STYLES,
+  type PresentationStyleOverrides,
+} from "@/lib/presentation-styles";
 
 const openAISettingsSchema = z.object({
   apiKey: z.string().optional(),
@@ -22,6 +26,11 @@ const googleSettingsSchema = z.object({
   clientId: z.string().max(500).optional(),
   clientSecret: z.string().optional(),
   redirectUri: z.string().url().max(500).optional().or(z.literal("")),
+});
+
+const presentationStyleSettingsSchema = z.object({
+  activeStyleId: z.string().min(1).max(100),
+  overrides: z.string().max(50000),
 });
 
 export async function saveOpenAISettings(formData: FormData) {
@@ -76,6 +85,39 @@ export async function saveGoogleSettings(formData: FormData) {
       getDefaultGoogleRedirectUri(),
     );
   }
+
+  revalidatePath("/settings");
+}
+
+export async function savePresentationStyleSettings(formData: FormData) {
+  const parsed = presentationStyleSettingsSchema.safeParse({
+    activeStyleId: formData.get("activeStyleId")?.toString() ?? "",
+    overrides: formData.get("overrides")?.toString() ?? "{}",
+  });
+
+  if (!parsed.success) {
+    return;
+  }
+
+  const { activeStyleId, overrides } = parsed.data;
+
+  const validStyle = DEFAULT_PRESENTATION_STYLES.some((s) => s.id === activeStyleId);
+  if (!validStyle) {
+    return;
+  }
+
+  let parsedOverrides: PresentationStyleOverrides;
+  try {
+    parsedOverrides = JSON.parse(overrides) as PresentationStyleOverrides;
+  } catch {
+    return;
+  }
+
+  await setSetting(SETTING_KEYS.presentationStyle, activeStyleId);
+  await setSetting(
+    SETTING_KEYS.presentationStyleOverrides,
+    JSON.stringify(parsedOverrides),
+  );
 
   revalidatePath("/settings");
 }

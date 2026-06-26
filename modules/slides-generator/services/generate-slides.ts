@@ -1,4 +1,5 @@
 import { getOpenAIClient, getOpenAIModel } from "@/lib/openai";
+import { getActivePresentationStyle } from "@/lib/settings";
 import type { OutlineSection, SlideContent } from "../types";
 
 type GenerateSlidesInput = {
@@ -11,6 +12,7 @@ export async function generateSlides(
   input: GenerateSlidesInput,
 ): Promise<SlideContent[]> {
   const client = await getOpenAIClient();
+  const style = await getActivePresentationStyle();
 
   const response = await client.chat.completions.create({
     model: await getOpenAIModel(),
@@ -20,7 +22,9 @@ export async function generateSlides(
         role: "system",
         content: `You expand presentation outlines into slide content for LinkedIn carousels.
 Return JSON: { "slides": [{ "title": string, "bullets": string[], "speakerNotes"?: string }] }
-Keep titles short (max 8 words). Use 2-4 bullets per slide. Bullets should be scannable.`,
+
+Presentation style: ${style.label}
+${style.slidesPrompt}`,
       },
       {
         role: "user",

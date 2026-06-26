@@ -14,13 +14,13 @@ export default async function SlidesGeneratorPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Slides Generator</h1>
-          <p className="mt-1 text-zinc-600">
+          <p className="mt-1 text-muted-foreground">
             Create presentations and export them to Google Slides.
           </p>
         </div>
         <Link
           href="/modules/slides-generator/new"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
         >
           New presentation
         </Link>

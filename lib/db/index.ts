@@ -26,7 +26,7 @@ export function initDb() {
       topic TEXT NOT NULL,
       description TEXT,
       audience TEXT,
-      slide_count INTEGER NOT NULL DEFAULT 8,
+      slide_count INTEGER NOT NULL DEFAULT 6,
       status TEXT NOT NULL DEFAULT 'pending',
       outline TEXT,
       slides TEXT,

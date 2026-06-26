@@ -1,6 +1,8 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: dev
     user: "${UID:-1000}:${GID:-1000}"
     ports:
       - "27080:27080"
@@ -8,7 +10,11 @@ services:
       PORT: 27080
       HOSTNAME: 0.0.0.0
       DATABASE_PATH: /app/data/app.db
+      WATCHPACK_POLLING: "true"
+      NODE_ENV: development
     volumes:
+      - .:/app
+      - /app/node_modules
       - ./data:/app/data
     env_file:
       - .env
