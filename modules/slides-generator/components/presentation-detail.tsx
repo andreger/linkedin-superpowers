@@ -7,6 +7,7 @@ import {
   runOutlineGeneration,
 } from "../actions/presentation-actions";
 import { DeletePresentationButton } from "./delete-presentation-button";
+import { OutlineEditor } from "./outline-editor";
 import type { PresentationRecord } from "../types";
 
 const statusLabels: Record<string, string> = {
@@ -130,26 +131,11 @@ export function PresentationDetail({
       )}
 
       {hasOutline && (
-        <section>
-          <h2 className="mb-3 text-lg font-medium">Outline</h2>
-          <ol className="space-y-3">
-            {presentation.outline!.map((section, i) => (
-              <li
-                key={i}
-                className="rounded-lg border bg-card p-4 text-card-foreground"
-              >
-                <p className="font-medium">
-                  {i + 1}. {section.title}
-                </p>
-                <ul className="mt-2 list-inside list-disc text-sm text-muted-foreground">
-                  {section.bullets.map((bullet, j) => (
-                    <li key={j}>{bullet}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <OutlineEditor
+          presentationId={presentation.id}
+          outline={presentation.outline!}
+          disabled={isGenerating || isOutlinePending || isDeployPending}
+        />
       )}
 
       {canDeploy && (

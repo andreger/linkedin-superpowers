@@ -1,5 +1,9 @@
 import OpenAI from "openai";
-import { getOpenAIApiKey, getOpenAIModel as getModelFromSettings } from "@/lib/settings";
+import {
+  getOpenAIApiKey,
+  getOpenAIImageModel as getImageModelFromSettings,
+  getOpenAIModel as getModelFromSettings,
+} from "@/lib/settings";
 
 export async function getOpenAIClient() {
   const apiKey = await getOpenAIApiKey();
@@ -11,4 +15,8 @@ export async function getOpenAIClient() {
 
 export async function getOpenAIModel() {
   return getModelFromSettings();
+}
+
+export async function getOpenAIImageModel() {
+  return getImageModelFromSettings();
 }

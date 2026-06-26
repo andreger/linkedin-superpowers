@@ -24,9 +24,10 @@ export async function generateOutline(
       {
         role: "system",
         content: `You create presentation outlines for LinkedIn carousel-style slide decks.
-Return JSON: { "sections": [{ "title": string, "bullets": string[] }] }
+Return JSON: { "sections": [{ "title": string, "bullets": string[], "imageSuggestion": string }] }
 Each section becomes one slide.
 Include exactly ${input.slideCount} sections.
+For each section, include an "imageSuggestion": a concise visual description for an AI-generated illustration that complements the slide content. Describe style, subject, and mood — no text in the image.
 
 Presentation style: ${style.label}
 ${style.outlinePrompt}`,

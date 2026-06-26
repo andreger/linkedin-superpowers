@@ -1,9 +1,11 @@
 import { google } from "googleapis";
 import { eq } from "drizzle-orm";
+import { Readable } from "stream";
 import { db } from "@/lib/db";
 import { googleTokens } from "@/lib/db/schema";
+import { readSlideImage } from "@/lib/presentation-images";
 import { getGoogleOAuthConfig } from "@/lib/settings";
-import type { SlideContent } from "../types";
+import type { OutlineSection, SlideContent } from "../types";
 
 async function getOAuth2Client() {
   const { clientId, clientSecret, redirectUri } = await getGoogleOAuthConfig();
@@ -22,7 +24,10 @@ export async function getGoogleAuthUrl(returnTo = "/modules/slides-generator") {
   return oauth2Client.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
-    scope: ["https://www.googleapis.com/auth/presentations"],
+    scope: [
+      "https://www.googleapis.com/auth/presentations",
+      "https://www.googleapis.com/auth/drive.file",
+    ],
     state: returnTo,
   });
 }
@@ -88,9 +93,42 @@ async function getAuthenticatedClient() {
   return oauth2Client;
 }
 
+async function uploadImageToDrive(
+  auth: Awaited<ReturnType<typeof getAuthenticatedClient>>,
+  imageBuffer: Buffer,
+  fileName: string,
+): Promise<string> {
+  const drive = google.drive({ version: "v3", auth });
+
+  const uploaded = await drive.files.create({
+    requestBody: {
+      name: fileName,
+      mimeType: "image/png",
+    },
+    media: {
+      mimeType: "image/png",
+      body: Readable.from(imageBuffer),
+    },
+    fields: "id",
+  });
+
+  const fileId = uploaded.data.id;
+  if (!fileId) {
+    throw new Error("Google Drive did not return a file ID for the uploaded image");
+  }
+
+  await drive.permissions.create({
+    fileId,
+    requestBody: { role: "reader", type: "anyone" },
+  });
+
+  return `https://drive.google.com/uc?id=${fileId}`;
+}
+
 export async function createGooglePresentation(
   title: string,
   slides: SlideContent[],
+  outline: OutlineSection[],
 ): Promise<{ presentationId: string; url: string }> {
   const auth = await getAuthenticatedClient();
   const slidesApi = google.slides({ version: "v1", auth });
@@ -107,7 +145,6 @@ export async function createGooglePresentation(
   const requests: object[] = [];
 
   for (let i = slides.length - 1; i >= 0; i--) {
-    const slide = slides[i];
     const slideId = `slide_${i}`;
     requests.push({
       createSlide: {
@@ -132,13 +169,14 @@ export async function createGooglePresentation(
 
   for (let i = 0; i < slides.length; i++) {
     const slideContent = slides[i];
+    const outlineSection = outline[i];
     const googleSlide = googleSlides[i + 1];
-    if (!googleSlide?.pageElements) continue;
+    if (!googleSlide?.objectId) continue;
 
-    const titleElement = googleSlide.pageElements.find(
+    const titleElement = googleSlide.pageElements?.find(
       (el) => el.shape?.placeholder?.type === "TITLE",
     );
-    const bodyElement = googleSlide.pageElements.find(
+    const bodyElement = googleSlide.pageElements?.find(
       (el) => el.shape?.placeholder?.type === "BODY",
     );
 
@@ -159,6 +197,38 @@ export async function createGooglePresentation(
           text: bulletText,
         },
       });
+    }
+
+    if (outlineSection?.imagePath) {
+      const imageBuffer = readSlideImage(outlineSection.imagePath);
+      if (imageBuffer) {
+        const imageUrl = await uploadImageToDrive(
+          auth,
+          imageBuffer,
+          `slide-${i + 1}.png`,
+        );
+
+        contentRequests.push({
+          createImage: {
+            objectId: `image_${i}`,
+            url: imageUrl,
+            elementProperties: {
+              pageObjectId: googleSlide.objectId,
+              size: {
+                width: { magnitude: 240, unit: "PT" },
+                height: { magnitude: 240, unit: "PT" },
+              },
+              transform: {
+                scaleX: 1,
+                scaleY: 1,
+                translateX: 460,
+                translateY: 80,
+                unit: "PT",
+              },
+            },
+          },
+        });
+      }
     }
   }
 

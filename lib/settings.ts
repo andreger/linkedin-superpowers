@@ -11,9 +11,16 @@ import {
 
 initDb();
 
+export const OPENAI_IMAGE_MODELS = [
+  { id: "dall-e-3", label: "DALL·E 3" },
+  { id: "dall-e-2", label: "DALL·E 2" },
+  { id: "gpt-image-1", label: "GPT Image 1" },
+] as const;
+
 const SETTING_KEYS = {
   openaiApiKey: "openai_api_key",
   openaiModel: "openai_model",
+  openaiImageModel: "openai_image_model",
   googleClientId: "google_client_id",
   googleClientSecret: "google_client_secret",
   googleRedirectUri: "google_redirect_uri",
@@ -24,6 +31,7 @@ const SETTING_KEYS = {
 const ENV_FALLBACKS: Record<string, string | undefined> = {
   [SETTING_KEYS.openaiApiKey]: process.env.OPENAI_API_KEY,
   [SETTING_KEYS.openaiModel]: process.env.OPENAI_MODEL,
+  [SETTING_KEYS.openaiImageModel]: process.env.OPENAI_IMAGE_MODEL,
   [SETTING_KEYS.googleClientId]: process.env.GOOGLE_CLIENT_ID,
   [SETTING_KEYS.googleClientSecret]: process.env.GOOGLE_CLIENT_SECRET,
   [SETTING_KEYS.googleRedirectUri]: process.env.GOOGLE_REDIRECT_URI,
@@ -73,6 +81,10 @@ export async function getOpenAIApiKey() {
 
 export async function getOpenAIModel() {
   return (await getSetting(SETTING_KEYS.openaiModel)) ?? "gpt-4o-mini";
+}
+
+export async function getOpenAIImageModel() {
+  return (await getSetting(SETTING_KEYS.openaiImageModel)) ?? "dall-e-3";
 }
 
 export async function isOpenAIConfigured() {
@@ -139,6 +151,7 @@ export type SettingsDisplay = {
   openai: {
     configured: boolean;
     model: string;
+    imageModel: string;
     source: "database" | "env" | "none";
   };
   google: {
@@ -166,6 +179,7 @@ async function getSettingSource(key: string): Promise<"database" | "env" | "none
 export async function getSettingsDisplay(): Promise<SettingsDisplay> {
   const openaiKey = await getOpenAIApiKey();
   const model = await getOpenAIModel();
+  const imageModel = await getOpenAIImageModel();
   const { clientId, clientSecret, redirectUri } = await getGoogleOAuthConfig();
 
   const openaiSource = await getSettingSource(SETTING_KEYS.openaiApiKey);
@@ -186,6 +200,7 @@ export async function getSettingsDisplay(): Promise<SettingsDisplay> {
     openai: {
       configured: Boolean(openaiKey?.trim()),
       model,
+      imageModel,
       source: openaiKey ? openaiSource : "none",
     },
     google: {

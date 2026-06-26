@@ -20,6 +20,7 @@ import {
 const openAISettingsSchema = z.object({
   apiKey: z.string().optional(),
   model: z.string().max(100).optional(),
+  imageModel: z.string().max(100).optional(),
 });
 
 const googleSettingsSchema = z.object({
@@ -37,13 +38,14 @@ export async function saveOpenAISettings(formData: FormData) {
   const parsed = openAISettingsSchema.safeParse({
     apiKey: formData.get("apiKey")?.toString() ?? "",
     model: formData.get("model")?.toString() ?? "",
+    imageModel: formData.get("imageModel")?.toString() ?? "",
   });
 
   if (!parsed.success) {
     return;
   }
 
-  const { apiKey, model } = parsed.data;
+  const { apiKey, model, imageModel } = parsed.data;
 
   if (apiKey?.trim()) {
     await setSetting(SETTING_KEYS.openaiApiKey, apiKey.trim());
@@ -51,6 +53,10 @@ export async function saveOpenAISettings(formData: FormData) {
 
   if (model?.trim()) {
     await setSetting(SETTING_KEYS.openaiModel, model.trim());
+  }
+
+  if (imageModel?.trim()) {
+    await setSetting(SETTING_KEYS.openaiImageModel, imageModel.trim());
   }
 
   revalidatePath("/settings");

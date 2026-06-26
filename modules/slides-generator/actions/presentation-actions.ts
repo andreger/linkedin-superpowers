@@ -7,10 +7,15 @@ import { z } from "zod";
 import { db, initDb } from "@/lib/db";
 import { presentations } from "@/lib/db/schema";
 import {
+  deletePresentationImages,
+  saveSlideImage,
+} from "@/lib/presentation-images";
+import {
   DEFAULT_PRESENTATION_STYLES,
 } from "@/lib/presentation-styles";
 import { getActivePresentationStyleId } from "@/lib/settings";
 import { generateOutline } from "../services/generate-outline";
+import { generateSlideImage as generateSlideImageFromAI } from "../services/generate-image";
 import { generateSlides } from "../services/generate-slides";
 import {
   createGooglePresentation,
@@ -19,6 +24,18 @@ import {
 import type { OutlineSection, PresentationRecord, SlideContent } from "../types";
 
 initDb();
+
+const MIN_OUTLINE_SECTIONS = 3;
+
+const outlineSectionSchema = z.object({
+  title: z.string().trim().min(1, "Title is required").max(200),
+  bullets: z
+    .array(z.string())
+    .transform((bullets) => bullets.map((bullet) => bullet.trim()).filter(Boolean))
+    .refine((bullets) => bullets.length > 0, "At least one bullet is required"),
+  imageSuggestion: z.string().trim().max(1000).optional(),
+  imagePath: z.string().trim().max(500).optional(),
+});
 
 const createPresentationSchema = z.object({
   title: z.string().min(1, "Title is required").max(200),
@@ -213,6 +230,7 @@ export async function deployToGoogleSlides(id: number) {
     const { presentationId, url } = await createGooglePresentation(
       presentation.title,
       slides,
+      presentation.outline,
     );
 
     await updatePresentation(id, {
@@ -237,6 +255,116 @@ export async function deployToGoogleSlides(id: number) {
   }
 }
 
+async function persistOutline(id: number, outline: OutlineSection[]) {
+  await updatePresentation(id, {
+    outline: JSON.stringify(outline),
+    status: "outline_ready",
+    slides: null,
+    googleSlidesId: null,
+    googleSlidesUrl: null,
+    errorMessage: null,
+  });
+  revalidatePath(`/modules/slides-generator/${id}`);
+  revalidatePath("/modules/slides-generator");
+}
+
+export async function updateOutlineSection(
+  presentationId: number,
+  sectionIndex: number,
+  section: OutlineSection,
+) {
+  const presentation = await getPresentation(presentationId);
+  if (!presentation?.outline?.length) {
+    return { error: "Outline not found" };
+  }
+
+  if (sectionIndex < 0 || sectionIndex >= presentation.outline.length) {
+    return { error: "Invalid slide index" };
+  }
+
+  const parsed = outlineSectionSchema.safeParse(section);
+  if (!parsed.success) {
+    return { error: parsed.error.errors[0]?.message ?? "Invalid slide content" };
+  }
+
+  const outline = [...presentation.outline];
+  outline[sectionIndex] = {
+    ...presentation.outline[sectionIndex],
+    ...parsed.data,
+  };
+  await persistOutline(presentationId, outline);
+
+  return { success: true };
+}
+
+export async function deleteOutlineSection(
+  presentationId: number,
+  sectionIndex: number,
+) {
+  const presentation = await getPresentation(presentationId);
+  if (!presentation?.outline?.length) {
+    return { error: "Outline not found" };
+  }
+
+  if (sectionIndex < 0 || sectionIndex >= presentation.outline.length) {
+    return { error: "Invalid slide index" };
+  }
+
+  if (presentation.outline.length <= MIN_OUTLINE_SECTIONS) {
+    return {
+      error: `Outline must have at least ${MIN_OUTLINE_SECTIONS} slides`,
+    };
+  }
+
+  const outline = presentation.outline.filter((_, index) => index !== sectionIndex);
+  await persistOutline(presentationId, outline);
+
+  return { success: true };
+}
+
+export async function generateSlideImage(
+  presentationId: number,
+  sectionIndex: number,
+  prompt: string,
+) {
+  const presentation = await getPresentation(presentationId);
+  if (!presentation?.outline?.length) {
+    return { error: "Outline not found" };
+  }
+
+  if (sectionIndex < 0 || sectionIndex >= presentation.outline.length) {
+    return { error: "Invalid slide index" };
+  }
+
+  const trimmedPrompt = prompt.trim();
+  if (!trimmedPrompt) {
+    return { error: "Image prompt is required" };
+  }
+
+  try {
+    const imageData = await generateSlideImageFromAI(trimmedPrompt);
+    const imagePath = saveSlideImage(presentationId, sectionIndex, imageData);
+
+    const outline = [...presentation.outline];
+    outline[sectionIndex] = {
+      ...outline[sectionIndex],
+      imagePath,
+    };
+
+    await updatePresentation(presentationId, {
+      outline: JSON.stringify(outline),
+      updatedAt: new Date(),
+    });
+    revalidatePath(`/modules/slides-generator/${presentationId}`);
+
+    return { success: true, imagePath };
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Image generation failed unexpectedly";
+    return { error: message };
+  }
+}
+
 export async function deletePresentation(id: number) {
   const presentation = await getPresentation(id);
   if (!presentation) {
@@ -244,6 +372,7 @@ export async function deletePresentation(id: number) {
   }
 
   await db.delete(presentations).where(eq(presentations.id, id));
+  deletePresentationImages(id);
   revalidatePath("/modules/slides-generator");
   revalidatePath(`/modules/slides-generator/${id}`);
   redirect("/modules/slides-generator");

@@ -1,6 +1,8 @@
 export type OutlineSection = {
   title: string;
   bullets: string[];
+  imageSuggestion?: string;
+  imagePath?: string;
 };
 
 export type SlideContent = {

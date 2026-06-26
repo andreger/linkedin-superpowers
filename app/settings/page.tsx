@@ -6,6 +6,7 @@ import {
   saveOpenAISettings,
   testOpenAIConnection,
 } from "@/lib/settings/actions";
+import { OPENAI_IMAGE_MODELS } from "@/lib/settings";
 import { PresentationStyleForm } from "./presentation-style-form";
 
 function StatusBadge({
@@ -117,7 +118,7 @@ export default async function SettingsPage({
           <div>
             <h2 className="text-lg font-medium">OpenAI</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Used to generate presentation outlines and slide content.
+              Used to generate presentation outlines, slide content, and images.
             </p>
           </div>
           <StatusBadge
@@ -153,7 +154,7 @@ export default async function SettingsPage({
               htmlFor="model"
               className="mb-1.5 block text-sm font-medium"
             >
-              Model
+              Text model
             </label>
             <input
               id="model"
@@ -162,6 +163,30 @@ export default async function SettingsPage({
               placeholder="gpt-4o-mini"
               className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="imageModel"
+              className="mb-1.5 block text-sm font-medium"
+            >
+              Image model
+            </label>
+            <select
+              id="imageModel"
+              name="imageModel"
+              defaultValue={settings.openai.imageModel}
+              className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            >
+              {OPENAI_IMAGE_MODELS.map((model) => (
+                <option key={model.id} value={model.id}>
+                  {model.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs text-muted-foreground">
+              Used when generating slide images from the outline editor.
+            </p>
           </div>
 
           <div className="flex items-center gap-3 pt-1">
