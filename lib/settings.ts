@@ -11,12 +11,6 @@ import {
 
 initDb();
 
-export const OPENAI_IMAGE_MODELS = [
-  { id: "dall-e-3", label: "DALL·E 3" },
-  { id: "dall-e-2", label: "DALL·E 2" },
-  { id: "gpt-image-1", label: "GPT Image 1" },
-] as const;
-
 const SETTING_KEYS = {
   openaiApiKey: "openai_api_key",
   openaiModel: "openai_model",

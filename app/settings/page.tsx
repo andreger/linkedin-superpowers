@@ -6,7 +6,6 @@ import {
   saveOpenAISettings,
   testOpenAIConnection,
 } from "@/lib/settings/actions";
-import { OPENAI_IMAGE_MODELS } from "@/lib/settings";
 import { PresentationStyleForm } from "./presentation-style-form";
 
 function StatusBadge({
@@ -172,18 +171,13 @@ export default async function SettingsPage({
             >
               Image model
             </label>
-            <select
+            <input
               id="imageModel"
               name="imageModel"
               defaultValue={settings.openai.imageModel}
+              placeholder="dall-e-3"
               className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-xs transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            >
-              {OPENAI_IMAGE_MODELS.map((model) => (
-                <option key={model.id} value={model.id}>
-                  {model.label}
-                </option>
-              ))}
-            </select>
+            />
             <p className="mt-1.5 text-xs text-muted-foreground">
               Used when generating slide images from the outline editor.
             </p>
