@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  getGoogleConnectionStatus,
+  getPresentation,
+} from "@/modules/slides-generator/actions/presentation-actions";
+import { PresentationDetail } from "@/modules/slides-generator/components/presentation-detail";
+
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function PresentationPage({ params }: Props) {
+  const { id } = await params;
+  const presentationId = Number(id);
+  if (Number.isNaN(presentationId)) notFound();
+
+  const [presentation, googleStatus] = await Promise.all([
+    getPresentation(presentationId),
+    getGoogleConnectionStatus(),
+  ]);
+
+  if (!presentation) notFound();
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/modules/slides-generator"
+        className="text-sm text-zinc-500 hover:text-zinc-700"
+      >
+        ← Back to history
+      </Link>
+      <PresentationDetail
+        presentation={presentation}
+        googleConnected={googleStatus.connected}
+      />
+    </div>
+  );
+}
